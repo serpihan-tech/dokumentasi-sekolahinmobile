@@ -1,77 +1,115 @@
-# Template Dokumentasi 2 Role
+# Dokumentasi Sekolahin Mobile
 
-Template VitePress yang terpisah dari dokumentasi Alumetri. Salin folder ini
-ke lokasi proyek dokumentasi baru, lalu sesuaikan nama role dan modul.
+Dokumentasi pengguna **Sekolahin Mobile** dibangun dengan VitePress. Panduan
+ini menjelaskan penggunaan aplikasi berdasarkan role pengguna:
 
-## Mulai
+| Role | Fokus utama |
+| --- | --- |
+| Wali Murid | Memantau kegiatan, kehadiran, tugas, nilai, rapor, dan komunikasi terkait anak |
+| Admin | Mengelola data siswa, guru, kelas, keuangan, absensi, pengumuman, dan surat |
+| Guru | Mengelola pembelajaran, absensi, tugas, nilai, monitoring, dan komunikasi |
+| Siswa | Mengakses jadwal, materi, tugas, ujian, nilai, rapor, dan layanan BK |
 
-Jalankan perintah berikut dari root repository:
+Dokumentasi tersedia dalam format situs web dan PDF. File PDF hasil ekspor
+tersimpan sebagai `dokumentasi-sekolahin-mobile.pdf`.
+
+## Prasyarat
+
+- Node.js dan npm
+- Python 3 untuk membuat PDF
+- Paket Python `beautifulsoup4`, `markdown`, dan `reportlab`
+
+## Instalasi
+
+Pasang dependensi VitePress dari root repository:
 
 ```bash
-cd template-dokumentasi-2-role
-npm install
+npm ci
+```
+
+Pasang dependensi Python untuk ekspor PDF:
+
+```bash
+python -m pip install beautifulsoup4 markdown reportlab
+```
+
+## Menjalankan Dokumentasi
+
+Jalankan server pengembangan:
+
+```bash
 npm run docs:dev
 ```
 
-Build dokumentasi dari root repository:
+Buka alamat yang ditampilkan VitePress di terminal. Secara default,
+dokumentasi tersedia di `http://localhost:5173`.
+
+Untuk membuat versi produksi:
 
 ```bash
-cd template-dokumentasi-2-role
 npm run docs:build
 ```
 
-## Sesuaikan template
+Hasil build tersimpan di `.vitepress/dist`. Untuk melihat hasil build secara
+lokal:
 
-1. Ganti `role-1`, `role-2`, `guru`, dan `siswa` dengan nama role dalam format
-   slug, misalnya `wali-murid`, `administrator`, `guru`, dan `siswa`.
-2. Ubah nama role, deskripsi, dan tautan pada `docs/index.md`,
-   `docs/roles/role-1.md`, `docs/roles/role-2.md`, `docs/roles/guru.md`,
-   `docs/roles/siswa.md`, serta `.vitepress/config.mts`.
-3. Ganti atau duplikasi `dashboard.md` dan `modul-1.md` sesuai fitur aplikasi.
-   Pastikan tautan sidebar dan tautan antarhalaman ikut diperbarui.
-4. Simpan screenshot di `docs/public/images/<slug-role>/<slug-modul>/`, lalu
-   rujuk dari Markdown dengan URL seperti `/images/role-1/dashboard/contoh.png`.
+```bash
+npm run docs:preview
+```
 
-## Struktur
+## Membuat PDF
+
+Pastikan font `Inter-Regular.ttf` dan `Inter-Bold.ttf` tersedia di
+`docs/public/fonts`, lalu jalankan:
+
+```bash
+python generate_full_documentation_pdf.py
+```
+
+Script membaca halaman role dan modul dari `docs/index.md` serta
+`docs/roles`, lalu menghasilkan `dokumentasi-sekolahin-mobile.pdf` di root
+repository.
+
+## Struktur Proyek
 
 ```text
-template-dokumentasi-2-role/
+.
 ├── .vitepress/
-│   └── config.mts
+│   ├── config.mts          # Navigasi, sidebar, judul, dan tema
+│   └── theme/              # Kustomisasi tampilan
 ├── docs/
-│   ├── index.md
-│   ├── roles/
-│   │   ├── role-1.md
-│   │   ├── role-1/
-│   │   │   ├── dashboard.md
-│   │   │   └── modul-1.md
-│   │   ├── role-2.md
-│   │   ├── role-2/
-│   │   │   ├── dashboard.md
-│   │   │   └── modul-1.md
-│   │   ├── guru.md
-│   │   ├── guru/
-│   │   │   ├── dashboard.md
-│   │   │   ├── jadwal-mengajar.md
-│   │   │   └── kelas-dan-tugas.md
-│   │   ├── siswa.md
-│   │   └── siswa/
-│   │       ├── dashboard.md
-│   │       ├── jadwal-pelajaran.md
-│   │       └── nilai-dan-absensi.md
-│   └── public/
-│       └── images/
-│           ├── role-1/
-│           │   ├── dashboard/
-│           │   └── modul-1/
-│           ├── role-2/
-│           │   ├── dashboard/
-│           │   └── modul-1/
-│           ├── guru/
-│           │   ├── dashboard/
-│           │   └── jadwal-mengajar/
-│           └── siswa/
-│               ├── dashboard/
-│               └── jadwal-pelajaran/
+│   ├── index.md            # Halaman beranda dan daftar role
+│   ├── public/
+│   │   ├── fonts/          # Font untuk PDF
+│   │   ├── images/         # Gambar dokumentasi
+│   │   └── logo.jpeg
+│   └── roles/
+│       ├── admin.md        # Ringkasan role Admin
+│       ├── admin/          # Modul role Admin
+│       ├── guru.md         # Ringkasan role Guru
+│       ├── guru/           # Modul role Guru
+│       ├── siswa.md        # Ringkasan role Siswa
+│       ├── siswa/          # Modul role Siswa
+│       ├── wali-murid.md   # Ringkasan role Wali Murid
+│       └── wali-murid/     # Modul role Wali Murid
+├── generate_full_documentation_pdf.py
+├── dokumentasi-sekolahin-mobile.pdf
 └── package.json
 ```
+
+## Menambah atau Mengubah Dokumentasi
+
+1. Tambahkan atau ubah halaman Markdown di `docs/roles/<role>/`.
+2. Tambahkan tautan modul pada halaman ringkasan role di
+   `docs/roles/<role>.md`.
+3. Tambahkan role baru pada fitur beranda di `docs/index.md` agar ikut
+   diproses saat membuat PDF.
+4. Perbarui navigasi dan sidebar pada `.vitepress/config.mts`.
+5. Simpan gambar di `docs/public/images/<role>/<modul>/` dan gunakan URL
+   seperti `/images/<role>/<modul>/nama-gambar.png`.
+6. Jalankan `npm run docs:build` untuk memeriksa seluruh tautan dan halaman.
+
+Jika sebuah modul memiliki subhalaman, tambahkan tautannya di bagian
+`## Halaman` pada halaman modul tersebut agar subhalaman ikut dimasukkan ke
+PDF. Seluruh file Markdown di `docs/roles` harus terhubung melalui halaman
+role atau bagian tersebut.
